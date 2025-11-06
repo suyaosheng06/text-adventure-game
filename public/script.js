@@ -61,7 +61,7 @@ async function sendMessage(message) {
   const thinkingMessage = messagesDiv.lastChild; // 获取加载提示元素
 
   try {
-    const response = await fetch('/api/chat', {
+    const response = await fetch('/api', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

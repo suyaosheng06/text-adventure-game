@@ -1,4 +1,4 @@
-// server.js (DeepSeek API 配置版本)
+// api/index.js (Vercel Serverless Function)
 
 // 导入依赖
 const express = require('express');
@@ -6,23 +6,19 @@ const { OpenAI } = require('openai'); // 仍使用 OpenAI 兼容库
 const path = require('path');
 
 const app = express();
-const port = 3000;
 
 // Middleware: 允许服务器解析 JSON 格式的请求体
 app.use(express.json());
 
-// 【调试代码】用于自检环境变量是否成功设置
-console.log("DEBUG: 检查 DEEPSEEK_API_KEY 状态:", process.env.DEEPSEEK_API_KEY ? "已找到密钥" : "未找到密钥 (请检查环境变量)");
-
-// ⚠️ 关键配置: 配置 DeepSeek API 地址和环境变量
-// 必须设置 DEEPSEEK_API_KEY 环境变量
+// ⚠️ 关键配置 1: 配置 DeepSeek API 地址和环境变量
+// Vercel 部署时会通过环境变量 GEMINI_API_KEY 传递密钥
 const openai = new OpenAI({
     apiKey: process.env.DEEPSEEK_API_KEY,
     baseURL: "https://api.deepseek.com/v1", // DeepSeek API 的基础 URL
 });
 
 // --- 核心：系统提示词 (SYSTEM_PROMPT) ---
-// 这段文字确保了您的项目满足作业中“记忆物品、HP”和“闲聊”的要求
+// 满足作业中记忆状态和闲聊的要求
 const SYSTEM_PROMPT = `
 你是一位专业的文字冒险游戏（Text Adventure Game）的“地牢大师”（Dungeon Master）。
 你的任务是叙述一个奇幻世界的冒险故事，并根据用户的选择推进剧情。
@@ -53,15 +49,15 @@ const SYSTEM_PROMPT = `
 ---
 
 **3. 闲聊处理 (作业要求)**:
-[cite_start]机器人在推进剧情之外,可以与用户进行闲聊,并符合当时场景或当前NPC 角色 [cite: 2]。
+机器人在推进剧情之外,可以与用户进行闲聊,并符合当时场景或当前NPC 角色。
 如果用户输入了与剧情推进无关的“闲聊”内容，你的回复必须符合当前场景或当前 NPC 角色，然后将对话引导回行动选项。
 
 **4. 初始场景**:
 请从一个引人入胜的场景开始你的叙述。
 `;
 
-// 聊天 API 路由
-app.post('/api/chat', async (req, res) => {
+// 聊天 API 路由 (Vercel Serverless Function 的路由必须是 '/')
+app.post('/', async (req, res) => { // <--- 路由已从 /api/chat 改为 /
     // 接收前端发送的完整历史记录
     const { history } = req.body;
 
@@ -73,7 +69,7 @@ app.post('/api/chat', async (req, res) => {
 
     try {
         const completion = await openai.chat.completions.create({
-            model: "deepseek-chat", // 更改为 DeepSeek 的聊天模型
+            model: "deepseek-chat", // DeepSeek 模型
             messages: messages,
         });
 
@@ -81,18 +77,11 @@ app.post('/api/chat', async (req, res) => {
         res.json({ reply: reply }); // 将 AI 的回复发送回前端
 
     } catch (error) {
+        // 由于 Vercel 部署后无法在控制台调试，这里使用更清晰的错误提示
         console.error("DeepSeek API 调用失败:", error);
-        // 返回错误信息
-        res.status(500).json({ error: "DeepSeek API 调用失败，请检查您的 DEEPSEEK_API_KEY 是否设置正确，或 API 密钥是否有效。" });
+        res.status(500).json({ error: "API 调用失败，请检查 DEEPSEEK_API_KEY 是否设置正确，或密钥是否有效。" });
     }
 });
 
-// --- 静态文件服务：提供前端网页 ---
-// 确保您的 index.html, style.css, script.js 都在 public 文件夹内
-app.use(express.static(path.join(__dirname, 'public')));
-
-// --- 启动服务器 ---
-app.listen(port, () => {
-    console.log(`服务器运行在 http://localhost:${port}`);
-    console.log("请确保在本地设置了环境变量 DEEPSEEK_API_KEY");
-});
+// 🚨 VERCEL 关键：导出 Express 应用，代替 app.listen(...)
+module.exports = app;
