@@ -1,0 +1,98 @@
+body {
+  background-color: #282c34;
+  /* 深色背景 */
+  color: #abb2bf;
+  /* 浅色文字 */
+  font-family: 'Courier New', monospace;
+  /* 终端字体 */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+#game-container {
+  width: 90%;
+  max-width: 900px;
+  border: 2px solid #61afef;
+  /* 蓝色边框 */
+  box-shadow: 0 0 25px rgba(97, 175, 239, 0.4);
+  padding: 20px;
+  background-color: #1e2127;
+  /* 内部深色背景 */
+}
+
+h1 {
+  color: #e5c07b;
+  /* 橙黄色标题 */
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+#chat-window {
+  height: 65vh;
+  overflow-y: auto;
+  border: 1px solid #56b6c2;
+  padding: 15px;
+  margin-bottom: 15px;
+  background-color: #1e2127;
+}
+
+/* 消息样式 */
+.message {
+  margin-bottom: 15px;
+  padding: 10px;
+  border-radius: 5px;
+}
+
+.bot-message {
+  background-color: #3e4451;
+  border-left: 3px solid #98c379;
+  /* 绿色指示条 */
+  white-space: pre-wrap;
+  /* 保持 Markdown 格式的换行 */
+}
+
+.user-message {
+  text-align: right;
+  background-color: #5c6370;
+  border-right: 3px solid #e06c75;
+  /* 红色指示条 */
+}
+
+/* 突出显示 AI 回复中的状态信息 */
+.bot-message h3 {
+  color: #e5c07b;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  border-bottom: 1px dashed #e5c07b40;
+}
+
+/* 输入表单样式 */
+#input-form {
+  display: flex;
+  gap: 10px;
+}
+
+#user-input {
+  flex-grow: 1;
+  padding: 12px;
+  border: 1px solid #61afef;
+  background-color: #1e2127;
+  color: #abb2bf;
+}
+
+button {
+  padding: 12px 25px;
+  background-color: #61afef;
+  color: #1e2127;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background-color: #52a0e2;
+}
